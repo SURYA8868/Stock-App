@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StackApp — Full-Stack Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════════════ */
+:root {
+  --bg:          #0a0a0f;
+  --bg2:         #111118;
+  --bg3:         #18181f;
+  --border:      rgba(255,255,255,0.07);
+  --accent:      #7c6af7;
+  --accent2:     #f7716a;
+  --accent3:     #4fd1c5;
+  --text:        #f0f0f5;
+  --text2:       #9090a8;
+  --text3:       #5a5a72;
+  --success:     #4fd1a0;
+  --warning:     #f7c96a;
+  --danger:      #f7716a;
+  --radius:      12px;
+  --radius-lg:   20px;
+  --shadow:      0 8px 32px rgba(0,0,0,0.4);
+  --glow:        0 0 30px rgba(124,106,247,0.25);
+  --font-head:   'Syne', sans-serif;
+  --font-body:   'DM Sans', sans-serif;
+  --sidebar-w:   260px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:var(--font-body)}
+input,textarea,select{font-family:var(--font-body)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ═══════════════════════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════════════════════ */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;
+  letter-spacing:.04em;text-transform:uppercase;
+}
+.badge-accent  {background:rgba(124,106,247,.15);color:var(--accent)}
+.badge-success {background:rgba(79,209,160,.15);color:var(--success)}
+.badge-warning {background:rgba(247,201,106,.15);color:var(--warning)}
+.badge-danger  {background:rgba(247,113,106,.15);color:var(--danger)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 22px;border-radius:var(--radius);font-size:14px;font-weight:500;
+  border:none;transition:all .2s;white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#9080ff;box-shadow:var(--glow)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--bg3);color:var(--text);border-color:rgba(255,255,255,.15)}
+.btn-danger{background:rgba(247,113,106,.15);color:var(--danger);border:1px solid rgba(247,113,106,.2)}
+.btn-danger:hover{background:rgba(247,113,106,.25)}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-lg{padding:13px 28px;font-size:15px}
+
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:24px;
+}
+.card-glow{box-shadow:var(--glow)}
+
+.input-wrap{display:flex;flex-direction:column;gap:6px}
+.input-wrap label{font-size:13px;color:var(--text2);font-weight:500}
+.input-wrap input,.input-wrap textarea,.input-wrap select{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);
+  padding:11px 14px;color:var(--text);font-size:14px;
+  transition:border-color .2s,box-shadow .2s;outline:none;
+}
+.input-wrap input:focus,.input-wrap textarea:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,106,247,.15);
+}
+.input-wrap input::placeholder{color:var(--text3)}
+
+.divider{height:1px;background:var(--border);margin:16px 0}
+.tag{
+  display:inline-block;padding:4px 10px;border-radius:6px;font-size:12px;
+  background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+}
+
+/* ═══════════════════════════════════════════════════════
+   LANDING PAGE
+═══════════════════════════════════════════════════════ */
+#landing{
+  min-height:100vh;display:flex;flex-direction:column;
+  background:var(--bg);
+}
+.land-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 40px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;
+  background:rgba(10,10,15,.85);backdrop-filter:blur(16px);
+}
+.land-logo{font-family:var(--font-head);font-size:22px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.land-nav-links{display:flex;align-items:center;gap:8px}
+.land-nav-links a{
+  padding:8px 16px;border-radius:8px;font-size:14px;color:var(--text2);
+  transition:all .2s;
+}
+.land-nav-links a:hover{color:var(--text);background:var(--bg3)}
+
+.land-hero{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:80px 40px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.land-hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(124,106,247,.12),transparent);
+}
+.land-hero::after{
+  content:'';position:absolute;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(79,209,197,.06),transparent 70%);
+  bottom:-200px;right:-100px;pointer-events:none;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 16px;border-radius:20px;
+  border:1px solid rgba(124,106,247,.3);background:rgba(124,106,247,.08);
+  font-size:12px;font-weight:600;color:var(--accent);
+  letter-spacing:.06em;text-transform:uppercase;margin-bottom:28px;
+}
+.hero-eyebrow span{
+  width:6px;height:6px;border-radius:50%;background:var(--accent);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+
+.hero-title{
+  font-family:var(--font-head);font-size:clamp(40px,7vw,80px);
+  font-weight:800;line-height:1.05;letter-spacing:-.02em;
+  margin-bottom:24px;position:relative;z-index:1;
+}
+.hero-title .grad{
+  background:linear-gradient(135deg,#fff 30%,var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-title .grad2{
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-sub{
+  font-size:18px;color:var(--text2);max-width:540px;line-height:1.65;
+  margin-bottom:40px;position:relative;z-index:1;
+}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;position:relative;z-index:1}
+
+.land-features{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;padding:60px 40px;max-width:1100px;margin:0 auto;width:100%;
+}
+.feat-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:28px;transition:all .3s;position:relative;overflow:hidden;
+}
+.feat-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(124,106,247,.05),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.feat-card:hover{border-color:rgba(124,106,247,.3);transform:translateY(-3px);box-shadow:var(--glow)}
+.feat-card:hover::before{opacity:1}
+.feat-icon{
+  width:44px;height:44px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:20px;margin-bottom:16px;
+  background:rgba(124,106,247,.12);border:1px solid rgba(124,106,247,.2);
+}
+.feat-card h3{font-family:var(--font-head);font-size:17px;font-weight:700;margin-bottom:8px}
+.feat-card p{font-size:14px;color:var(--text2);line-height:1.6}
+
+.land-footer{
+  border-top:1px solid var(--border);padding:24px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:13px;color:var(--text3);
+}
+
+/* ═══════════════════════════════════════════════════════
+   AUTH MODAL
+═══════════════════════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;z-index:1000;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.modal-overlay.active{opacity:1;pointer-events:all}
+.modal{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:36px;width:100%;max-width:420px;margin:20px;
+  transform:translateY(20px) scale(.97);
+  transition:transform .25s;box-shadow:var(--shadow);
+}
+.modal-overlay.active .modal{transform:translateY(0) scale(1)}
+.modal-header{margin-bottom:28px;text-align:center}
+.modal-logo{
+  font-family:var(--font-head);font-size:26px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:8px;
+}
+.modal-header h2{font-family:var(--font-head);font-size:22px;font-weight:700;margin-bottom:6px}
+.modal-header p{font-size:14px;color:var(--text2)}
+.modal-form{display:flex;flex-direction:column;gap:16px}
+.modal-footer-text{text-align:center;font-size:13px;color:var(--text2);margin-top:16px}
+.modal-footer-text a{color:var(--accent);cursor:pointer}
+.modal-footer-text a:hover{text-decoration:underline}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  background:none;border:none;color:var(--text2);font-size:20px;
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{background:var(--bg3);color:var(--text)}
+.modal-wrap{position:relative}
+
+/* ═══════════════════════════════════════════════════════
+   APP LAYOUT (after login)
+═══════════════════════════════════════════════════════ */
+#app{display:none;min-height:100vh;flex-direction:row}
+#app.visible{display:flex}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;z-index:40;
+  transition:transform .3s;
+}
+.sidebar-logo{
+  padding:22px 20px 18px;
+  font-family:var(--font-head);font-size:20px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  border-bottom:1px solid var(--border);
+}
+.sidebar-logo span{font-size:11px;font-weight:400;color:var(--text3);
+  -webkit-text-fill-color:var(--text3);display:block;margin-top:2px;font-family:var(--font-body)}
+.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto}
+.nav-section{margin-bottom:20px}
+.nav-section-title{
+  font-size:10px;font-weight:700;color:var(--text3);
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:0 10px;margin-bottom:6px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:10px;
+  font-size:14px;color:var(--text2);cursor:pointer;
+  transition:all .15s;margin-bottom:2px;position:relative;
+  border:none;background:none;width:100%;text-align:left;
+}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(124,106,247,.12);color:var(--accent)}
+.nav-item.active::before{
+  content:'';position:absolute;left:0;top:25%;bottom:25%;
+  width:3px;border-radius:2px;background:var(--accent);
+}
+.nav-item .icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{
+  margin-left:auto;background:var(--accent);color:#fff;
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;
+}
+.sidebar-user{
+  padding:14px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.user-avatar{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;flex-shrink:0;
+}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:11px;color:var(--text3)}
+.logout-btn{
+  background:none;border:none;color:var(--text3);font-size:16px;
+  padding:6px;border-radius:8px;
+}
+.logout-btn:hover{background:var(--bg3);color:var(--danger)}
+
+/* TOPBAR */
+.topbar{
+  position:fixed;top:0;left:var(--sidebar-w);right:0;height:64px;
+  background:rgba(10,10,15,.85);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 24px;gap:16px;z-index:30;
+}
+.topbar-title{font-family:var(--font-head);font-size:18px;font-weight:700;flex:1}
+.topbar-search{
+  flex:1;max-width:340px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:8px 14px;color:var(--text);font-size:14px;outline:none;
+}
+.topbar-search:focus{border-color:var(--accent)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+  background:var(--bg3);display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--text2);cursor:pointer;transition:all .2s;position:relative;
+}
+.icon-btn:hover{background:var(--bg2);color:var(--text);border-color:rgba(255,255,255,.15)}
+.notif-dot{
+  position:absolute;top:6px;right:6px;
+  width:8px;height:8px;border-radius:50%;background:var(--danger);
+  border:2px solid var(--bg2);
+}
+.mobile-menu-btn{display:none}
+
+/* MAIN CONTENT */
+.main-content{
+  margin-left:var(--sidebar-w);padding-top:64px;flex:1;min-height:100vh;
+  overflow-x:hidden;
+}
+.page{display:none;padding:28px;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.page-header{margin-bottom:28px}
+.page-header h1{font-family:var(--font-head);font-size:26px;font-weight:800;margin-bottom:6px}
+.page-header p{font-size:15px;color:var(--text2)}
+
+/* ═══════════════════════════════════════════════════════
+   DASHBOARD PAGE
+═══════════════════════════════════════════════════════ */
+.stats-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:16px;margin-bottom:28px;
+}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:22px;position:relative;overflow:hidden;
+}
+.stat-card::after{
+  content:'';position:absolute;top:-20px;right:-20px;
+  width:80px;height:80px;border-radius:50%;
+  background:var(--accent-color,var(--accent));opacity:.08;
+}
+.stat-label{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.stat-value{font-family:var(--font-head);font-size:30px;font-weight:800;line-height:1;margin-bottom:8px}
+.stat-change{font-size:12px;display:flex;align-items:center;gap:4px}
+.stat-up{color:var(--success)}
+.stat-down{color:var(--danger)}
+
+.dash-grid{display:grid;grid-template-columns:1fr 340px;gap:20px;margin-bottom:20px}
+.section-title{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:16px;
+  display:flex;align-items:center;justify-content:space-between}
+.section-title a{font-size:12px;color:var(--accent);font-family:var(--font-body);font-weight:500}
+
+/* Activity feed */
+.activity-list{display:flex;flex-direction:column;gap:12px}
+.activity-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px;border-radius:10px;background:var(--bg3);
+  border:1px solid var(--border);
+}
+.activity-icon{
+  width:36px;height:36px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+}
+.activity-info{flex:1;min-width:0}
+.activity-info strong{font-size:13px;font-weight:600;display:block}
+.activity-info span{font-size:12px;color:var(--text2)}
+.activity-time{font-size:11px;color:var(--text3);white-space:nowrap}
+
+/* Chart stub */
+.chart-area{
+  height:180px;background:var(--bg3);border-radius:10px;border:1px solid var(--border);
+  display:flex;align-items:flex-end;padding:16px 12px 0;gap:6px;overflow:hidden;
+}
+.bar{
+  flex:1;border-radius:4px 4px 0 0;
+  background:linear-gradient(180deg,var(--accent),rgba(124,106,247,.3));
+  min-height:10%;transition:height .5s cubic-bezier(.25,.46,.45,.94);
+}
+.bar:hover{background:linear-gradient(180deg,var(--accent3),rgba(79,209,197,.4))}
+
+/* ═══════════════════════════════════════════════════════
+   USERS PAGE
+═══════════════════════════════════════════════════════ */
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.table-toolbar{
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.table-search{
+  flex:1;min-width:200px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;padding:8px 14px;color:var(--text);font-size:14px;outline:none;
+}
+.table-search:focus{border-color:var(--accent)}
+table{width:100%;border-collapse:collapse}
+thead th{
+  padding:12px 16px;text-align:left;font-size:11px;font-weight:700;
+  color:var(--text3);letter-spacing:.08em;text-transform:uppercase;
+  border-bottom:1px solid var(--border);background:rgba(255,255,255,.02);
+}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+td{padding:14px 16px;font-size:13px;vertical-align:middle}
+.user-cell{display:flex;align-items:center;gap:10px}
+.user-cell-avatar{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex-shrink:0;
+}
+.user-cell-info strong{font-size:13px;font-weight:600;display:block}
+.user-cell-info span{font-size:11px;color:var(--text2)}
+.action-btns{display:flex;gap:6px}
+
+/* ═══════════════════════════════════════════════════════
+   NOTIFICATIONS PANEL
+═══════════════════════════════════════════════════════ */
+.notif-panel{
+  position:fixed;top:64px;right:0;bottom:0;width:360px;
+  background:var(--bg2);border-left:1px solid var(--border);
+  z-index:35;transform:translateX(100%);transition:transform .3s;
+  display:flex;flex-direction:column;
+}
+.notif-panel.open{transform:translateX(0)}
+.notif-panel-header{
+  padding:20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.notif-panel-header h3{font-family:var(--font-head);font-size:17px;font-weight:700}
+.notif-list{flex:1;overflow-y:auto;padding:12px}
+.notif-item{
+  padding:14px;border-radius:10px;border:1px solid var(--border);
+  margin-bottom:8px;cursor:pointer;transition:all .2s;position:relative;
+}
+.notif-item:hover{background:var(--bg3);border-color:rgba(255,255,255,.12)}
+.notif-item.unread{background:rgba(124,106,247,.05);border-color:rgba(124,106,247,.2)}
+.notif-item.unread::before{
+  content:'';position:absolute;top:16px;left:-1px;
+  width:3px;height:calc(100% - 32px);background:var(--accent);border-radius:2px;
+}
+.notif-item-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.notif-item-body{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:6px}
+.notif-item-time{font-size:11px;color:var(--text3)}
+.notif-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:200px;color:var(--text3);gap:8px;
+}
+.notif-empty .icon{font-size:40px;opacity:.4}
+
+/* ═══════════════════════════════════════════════════════
+   SETTINGS PAGE
+═══════════════════════════════════════════════════════ */
+.settings-grid{display:grid;grid-template-columns:220px 1fr;gap:24px}
+.settings-nav{display:flex;flex-direction:column;gap:2px}
+.settings-nav-item{
+  padding:10px 14px;border-radius:10px;font-size:14px;color:var(--text2);
+  cursor:pointer;transition:all .15s;border:none;background:none;text-align:left;
+  display:flex;align-items:center;gap:10px;
+}
+.settings-nav-item:hover{background:var(--bg3);color:var(--text)}
+.settings-nav-item.active{background:rgba(124,106,247,.12);color:var(--accent)}
+.settings-section{display:none}
+.settings-section.active{display:block}
+.settings-section h2{font-family:var(--font-head);font-size:18px;font-weight:700;margin-bottom:6px}
+.settings-section .sub{font-size:14px;color:var(--text2);margin-bottom:24px}
+.settings-field{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:20px;margin-bottom:16px;
+}
+.settings-field-header{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;
+}
+.settings-field-header h4{font-size:15px;font-weight:600}
+.toggle{
+  width:44px;height:24px;border-radius:12px;background:var(--bg3);
+  border:1px solid var(--border);cursor:pointer;position:relative;transition:background .2s;
+  flex-shrink:0;
+}
+.toggle.on{background:var(--accent);border-color:var(--accent)}
+.toggle::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:50%;background:#fff;
+  transition:transform .2s;
+}
+.toggle.on::after{transform:translateX(20px)}
+
+/* ═══════════════════════════════════════════════════════
+   PURCHASES / PRICING PAGE
+═══════════════════════════════════════════════════════ */
+.pricing-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;margin-bottom:32px;
+}
+.pricing-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:28px;display:flex;flex-direction:column;gap:4px;transition:all .3s;
+}
+.pricing-card.featured{
+  border-color:var(--accent);
+  background:linear-gradient(160deg,rgba(124,106,247,.1),var(--bg2));
+  box-shadow:var(--glow);
+}
+.pricing-name{font-family:var(--font-head);font-size:18px;font-weight:700;margin-bottom:4px}
+.pricing-price{
+  font-family:var(--font-head);font-size:38px;font-weight:800;
+  display:flex;align-items:flex-start;gap:4px;margin:12px 0;
+}
+.pricing-price .currency{font-size:20px;margin-top:6px}
+.pricing-price .period{font-size:14px;font-weight:400;color:var(--text2);align-self:flex-end;margin-bottom:4px}
+.pricing-desc{font-size:14px;color:var(--text2);margin-bottom:16px;line-height:1.6}
+.pricing-features{flex:1;display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.pricing-feature{display:flex;align-items:center;gap:8px;font-size:13px}
+.pricing-feature .check{color:var(--success);font-size:14px}
+.pricing-feature .cross{color:var(--text3);font-size:14px}
+.purchase-history h3{font-family:var(--font-head);font-size:17px;font-weight:700;margin-bottom:16px}
+
+/* ═══════════════════════════════════════════════════════
+   TOAST NOTIFICATIONS
+═══════════════════════════════════════════════════════ */
+.toast-container{
+  position:fixed;bottom:24px;right:24px;
+  display:flex;flex-direction:column;gap:8px;z-index:9999;
+}
+.toast{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 18px;border-radius:var(--radius);
+  background:var(--bg2);border:1px solid var(--border);
+  box-shadow:var(--shadow);max-width:340px;
+  animation:toastIn .3s ease;
+}
+.toast.hiding{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+@keyframes toastOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(20px)}}
+.toast-icon{font-size:18px;flex-shrink:0}
+.toast-content strong{font-size:13px;font-weight:600;display:block;margin-bottom:2px}
+.toast-content span{font-size:12px;color:var(--text2)}
+.toast-close{margin-left:auto;background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer}
+.toast.success{border-color:rgba(79,209,160,.3)}
+.toast.error  {border-color:rgba(247,113,106,.3)}
+.toast.info   {border-color:rgba(124,106,247,.3)}
+.toast.warning{border-color:rgba(247,201,106,.3)}
+
+/* ═══════════════════════════════════════════════════════
+   API EXPLORER PAGE
+═══════════════════════════════════════════════════════ */
+.api-layout{display:grid;grid-template-columns:240px 1fr;gap:20px}
+.api-nav{display:flex;flex-direction:column;gap:4px}
+.api-section{margin-bottom:12px}
+.api-section-title{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;padding:0 8px;margin-bottom:4px}
+.api-endpoint{
+  display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;
+  cursor:pointer;transition:all .15s;font-size:13px;color:var(--text2);
+  border:none;background:none;width:100%;text-align:left;
+}
+.api-endpoint:hover{background:var(--bg3);color:var(--text)}
+.method-badge{
+  font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;
+  flex-shrink:0;letter-spacing:.04em;
+}
+.GET   {background:rgba(79,209,160,.15);color:var(--success)}
+.POST  {background:rgba(124,106,247,.15);color:var(--accent)}
+.PATCH {background:rgba(247,201,106,.15);color:var(--warning)}
+.DELETE{background:rgba(247,113,106,.15);color:var(--danger)}
+.api-content{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px}
+.endpoint-header{margin-bottom:20px}
+.endpoint-url{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;
+  background:var(--bg3);border-radius:10px;margin-top:10px;
+  font-size:14px;border:1px solid var(--border);
+}
+.code-block{
+  background:#0d0d14;border-radius:10px;padding:20px;
+  font-family:'Courier New',monospace;font-size:13px;line-height:1.7;
+  overflow-x:auto;border:1px solid var(--border);margin-top:8px;
+}
+.code-block .key   {color:#a78bfa}
+.code-block .str   {color:#6ee7b7}
+.code-block .num   {color:#fbbf24}
+.code-block .bool  {color:#f87171}
+.code-block .comment{color:#6b7280}
+pre{white-space:pre}
+
+/* ═══════════════════════════════════════════════════════
+   MOBILE SIDEBAR OVERLAY
+═══════════════════════════════════════════════════════ */
+.sidebar-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:39;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════════ */
+@media(max-width:1024px){
+  .dash-grid{grid-template-columns:1fr}
+  .settings-grid{grid-template-columns:1fr}
+  .settings-nav{flex-direction:row;flex-wrap:wrap}
+  .api-layout{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  :root{--sidebar-w:260px}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay{display:block;opacity:0;pointer-events:none;transition:opacity .3s}
+  .sidebar-overlay.open{opacity:1;pointer-events:all}
+  .main-content{margin-left:0}
+  .topbar{left:0}
+  .mobile-menu-btn{display:flex}
+  .land-nav-links .btn-ghost{display:none}
+  .land-hero{padding:60px 20px}
+  .land-features{padding:40px 20px}
+  .land-nav{padding:16px 20px}
+  .land-footer{padding:16px 20px;flex-direction:column;gap:8px;text-align:center}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .page{padding:16px}
+  .topbar{padding:0 16px}
+  .notif-panel{width:100%}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr}
+  .pricing-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     LANDING PAGE
+════════════════════════════════════════════════════ -->
+<div id="landing">
+  <nav class="land-nav">
+    <div class="land-logo">StackApp</div>
+    <div class="land-nav-links">
+      <a href="#features">Features</a>
+      <a href="#pricing-section">Pricing</a>
+      <a href="#docs">Docs</a>
+      <button class="btn btn-ghost btn-sm" onclick="showAuth('login')">Sign in</button>
+      <button class="btn btn-primary btn-sm" onclick="showAuth('register')">Get started</button>
+    </div>
+  </nav>
+
+  <section class="land-hero">
+    <div class="hero-eyebrow"><span></span>Now in Public Beta</div>
+    <h1 class="hero-title">
+      Build faster.<br>
+      <span class="grad2">Ship smarter.</span>
+    </h1>
+    <p class="hero-sub">
+      A complete full-stack platform with JWT auth, real-time notifications,
+      in-app purchases, and role-based access — ready to deploy in minutes.
+    </p>
+    <div class="hero-cta">
+      <button class="btn btn-primary btn-lg" onclick="showAuth('register')">
+        🚀 Start for free
+      </button>
+      <button class="btn btn-ghost btn-lg" onclick="showAuth('login')">
+        View live demo →
+      </button>
+    </div>
+  </section>
+
+  <section class="land-features" id="features">
+    <div class="feat-card">
+      <div class="feat-icon">🔐</div>
+      <h3>JWT Authentication</h3>
+      <p>Secure access tokens with automatic refresh, bcrypt password hashing, and multi-device session support.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🛡️</div>
+      <h3>Role-Based Access</h3>
+      <p>Fine-grained RBAC with admin, moderator, and user roles. Protect every route with one-line middleware.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">⚡</div>
+      <h3>Real-Time Notifications</h3>
+      <p>Socket.io powered push system with persistent inbox, unread counts, and native mobile bridge.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">💳</div>
+      <h3>In-App Purchases</h3>
+      <p>Server-side Apple & Google receipt validation, replay-attack prevention, and automatic plan upgrades.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🐳</div>
+      <h3>Docker & CI/CD</h3>
+      <p>Production-ready Docker Compose setup with GitHub Actions pipeline and Nginx reverse proxy.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <h3>Monitoring Built-in</h3>
+      <p>Prometheus metrics, request latency histograms, and structured error logging out of the box.</p>
+    </div>
+  </section>
+
+  <!-- PRICING SECTION ON LANDING -->
+  <section id="pricing-section" style="padding:40px;max-width:1000px;margin:0 auto;width:100%">
+    <div style="text-align:center;margin-bottom:32px">
+      <div class="badge badge-accent" style="margin-bottom:12px">Pricing</div>
+      <h2 style="font-family:var(--font-head);font-size:clamp(28px,4vw,42px);font-weight:800">Simple, transparent pricing</h2>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="badge badge-success" style="width:fit-content;margin-bottom:10px">Free</div>
+        <div class="pricing-name">Starter</div>
+        <div class="pricing-price"><span class="currency">$</span>0<span class="period">/mo</span></div>
+        <div class="pricing-desc">Perfect for individuals and side projects.</div>
+        <div class="pricing-features">
+          <div class="pricing-feature"><span class="check">✓</span> 3 projects</div>
+          <div class="pricing-feature"><span class="check">✓</span> 5 team members</div>
+          <div class="pricing-feature"><span class="check">✓</span> Basic notifications</div>
+          <div class="pricing-feature"><span class="cross">✗</span> In-app purchases</div>
+          <div class="pricing-feature"><span class="cross">✗</span> Priority support</div>
+        </div>
+        <button class="btn btn-ghost" onclick="showAuth('register')" style="width:100%">Get started free</button>
+      </div>
+      <div class="pricing-card featured">
+        <div class="badge badge-accent" style="width:fit-content;margin-bottom:10px">⭐ Popular</div>
+        <div class="pricing-name">Pro</div>
+        <div class="pricing-price"><span class="currency">$</span>29<span class="period">/mo</span></div>
+        <div class="pricing-desc">For teams shipping real products at scale.</div>
+        <div class="pricing-features">
+          <div class="pricing-feature"><span class="check">✓</span> Unlimited projects</div>
+          <div class="pricing-feature"><span class="check">✓</span> Unlimited team members</div>
+          <div class="pricing-feature"><span class="check">✓</span> Real-time notifications</div>
+          <div class="pricing-feature"><span class="check">✓</span> In-app purchases</div>
+          <div class="pricing-feature"><span class="check">✓</span> Priority support</div>
+        </div>
+        <button class="btn btn-primary" onclick="showAuth('register')" style="width:100%">Start Pro trial</button>
+      </div>
+      <div class="pricing-card">
+        <div class="badge badge-warning" style="width:fit-content;margin-bottom:10px">Enterprise</div>
+        <div class="pricing-name">Enterprise</div>
+        <div class="pricing-price" style="font-size:28px;margin:12px 0">Custom</div>
+        <div class="pricing-desc">Dedicated infrastructure and SLA for large organisations.</div>
+        <div class="pricing-features">
+          <div class="pricing-feature"><span class="check">✓</span> Everything in Pro</div>
+          <div class="pricing-feature"><span class="check">✓</span> Dedicated servers</div>
+          <div class="pricing-feature"><span class="check">✓</span> Custom integrations</div>
+          <div class="pricing-feature"><span class="check">✓</span> 99.99% SLA</div>
+          <div class="pricing-feature"><span class="check">✓</span> 24/7 dedicated support</div>
+        </div>
+        <button class="btn btn-ghost" style="width:100%">Contact sales</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="land-footer">
+    <div>© 2025 StackApp. All rights reserved.</div>
+    <div style="display:flex;gap:20px">
+      <a href="#" style="color:var(--text3)">Privacy</a>
+      <a href="#" style="color:var(--text3)">Terms</a>
+      <a href="#" style="color:var(--text3)">Docs</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     AUTH MODAL
+════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal-wrap">
+    <div class="modal" id="loginModal">
+      <button class="modal-close" onclick="closeAuth()">✕</button>
+      <div class="modal-header">
+        <div class="modal-logo">StackApp</div>
+        <h2>Welcome back</h2>
+        <p>Sign in to your account to continue</p>
+      </div>
+      <div class="modal-form">
+        <div class="input-wrap">
+          <label>Email address</label>
+          <input type="email" id="loginEmail" placeholder="you@company.com" value="demo@stackapp.io"/>
+        </div>
+        <div class="input-wrap">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" value="password123"/>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="doLogin()">
+          Sign in →
+        </button>
+        <button class="btn btn-ghost" style="width:100%" onclick="demoLogin('admin')">
+          🎭 Demo as Admin
+        </button>
+      </div>
+      <div class="modal-footer-text">
+        Don't have an account? <a onclick="switchAuth('register')">Create one</a>
+      </div>
+    </div>
+    <div class="modal" id="registerModal" style="display:none">
+      <button class="modal-close" onclick="closeAuth()">✕</button>
+      <div class="modal-header">
+        <div class="modal-logo">StackApp</div>
+        <h2>Create account</h2>
+        <p>Start building in minutes — it's free</p>
+      </div>
+      <div class="modal-form">
+        <div class="input-wrap">
+          <label>Full name</label>
+          <input type="text" id="regName" placeholder="Alex Johnson"/>
+        </div>
+        <div class="input-wrap">
+          <label>Email address</label>
+          <input type="email" id="regEmail" placeholder="you@company.com"/>
+        </div>
+        <div class="input-wrap">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Min. 8 characters"/>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="doRegister()">
+          Create account →
+        </button>
+      </div>
+      <div class="modal-footer-text">
+        Already have an account? <a onclick="switchAuth('login')">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     APP SHELL
+════════════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      StackApp
+      <span id="sidebarRoleBadge">Platform</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Main</div>
+        <button class="nav-item active" onclick="navigate('dashboard',this)">
+          <span class="icon">📊</span> Dashboard
+        </button>
+        <button class="nav-item" onclick="navigate('users',this)">
+          <span class="icon">👥</span> Users
+          <span class="nav-badge" id="usersBadge">12</span>
+        </button>
+        <button class="nav-item" onclick="navigate('notifications-page',this)">
+          <span class="icon">🔔</span> Notifications
+          <span class="nav-badge" id="notifBadge">3</span>
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Commerce</div>
+        <button class="nav-item" onclick="navigate('purchases',this)">
+          <span class="icon">💳</span> Purchases
+        </button>
+        <button class="nav-item" onclick="navigate('analytics',this)">
+          <span class="icon">📈</span> Analytics
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Developer</div>
+        <button class="nav-item" onclick="navigate('api',this)">
+          <span class="icon">🔌</span> API Explorer
+        </button>
+        <button class="nav-item" onclick="navigate('settings',this)">
+          <span class="icon">⚙️</span> Settings
+        </button>
+      </div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebarAvatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebarName">Admin User</div>
+        <div class="user-role" id="sidebarRole">Administrator</div>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Sign out">⎋</button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="icon-btn mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <input class="topbar-search" placeholder="⌕  Search anything…" oninput="handleSearch(this.value)"/>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="sendTestNotification()" title="Send test notification">⚡</button>
+      <button class="icon-btn" onclick="toggleNotifPanel()" title="Notifications">
+        🔔
+        <span class="notif-dot" id="notifDot"></span>
+      </button>
+      <div class="user-avatar" id="topbarAvatar" style="cursor:pointer;width:38px;height:38px;border-radius:10px;border:1px solid var(--border)" onclick="navigate('settings',null)">A</div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION PANEL -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-panel-header">
+      <h3>Notifications</h3>
+      <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all read</button>
+    </div>
+    <div class="notif-list" id="notifList"></div>
+  </div>
+
+  <!-- PAGES -->
+  <main class="main-content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Good morning, <span id="greetName">Admin</span> 👋</h1>
+        <p>Here's what's happening with your platform today.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent-color:#7c6af7">
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value" id="statUsers">2,847</div>
+          <div class="stat-change stat-up">▲ 12.5% this month</div>
+        </div>
+        <div class="stat-card" style="--accent-color:#4fd1c5">
+          <div class="stat-label">Active Sessions</div>
+          <div class="stat-value">184</div>
+          <div class="stat-change stat-up">▲ 8 right now</div>
+        </div>
+        <div class="stat-card" style="--accent-color:#f7c96a">
+          <div class="stat-label">Revenue (MRR)</div>
+          <div class="stat-value">$12.4k</div>
+          <div class="stat-change stat-up">▲ 23.1% MoM</div>
+        </div>
+        <div class="stat-card" style="--accent-color:#f7716a">
+          <div class="stat-label">Open Issues</div>
+          <div class="stat-value">7</div>
+          <div class="stat-change stat-down">▼ 2 since yesterday</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="section-title">
+            Weekly Signups <a onclick="navigate('analytics',null)">View all →</a>
+          </div>
+          <div class="chart-area" id="chartArea"></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Recent Activity</div>
+          <div class="activity-list" id="activityList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          Recent Users <a onclick="navigate('users',null)">Manage →</a>
+        </div>
+        <div id="dashUserList"></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="page-users">
+      <div class="page-header">
+        <h1>User Management</h1>
+        <p>Manage accounts, roles, and permissions across your platform.</p>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <input class="table-search" placeholder="🔍  Search users…" id="userSearch" oninput="filterUsers(this.value)"/>
+          <select class="input-wrap select" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;outline:none" id="roleFilter" onchange="filterUsers()">
+            <option value="">All roles</option>
+            <option value="admin">Admin</option>
+            <option value="moderator">Moderator</option>
+            <option value="user">User</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openAddUser()">+ Add User</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>User</th><th>Role</th><th>Plan</th><th>Joined</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS PAGE -->
+    <div class="page" id="page-notifications-page">
+      <div class="page-header">
+        <h1>Notification Center</h1>
+        <p>Send, manage, and track all platform notifications.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:20px">
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="section-title">Send Notification</div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="input-wrap">
+                <label>Recipient</label>
+                <select id="notifRecipient" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;color:var(--text);font-size:14px;outline:none">
+                  <option value="all">All users (broadcast)</option>
+                  <option value="user1">Alice Johnson</option>
+                  <option value="user2">Bob Smith</option>
+                  <option value="user3">Carol Williams</option>
+                </select>
+              </div>
+              <div class="input-wrap">
+                <label>Title</label>
+                <input type="text" id="notifTitle" placeholder="Notification title" value="Platform Update"/>
+              </div>
+              <div class="input-wrap">
+                <label>Message</label>
+                <textarea id="notifBody" rows="3" placeholder="Notification message…" style="resize:vertical;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;color:var(--text);font-size:14px;outline:none">New features have been rolled out to your account.</textarea>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-primary" onclick="broadcastNotification()">Send notification ↗</button>
+                <button class="btn btn-ghost" onclick="sendTestNotification()">⚡ Send test</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-title">Notification Log</div>
+            <div id="notifLog" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">Live Preview</div>
+          <div id="notifPreviewList" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PURCHASES -->
+    <div class="page" id="page-purchases">
+      <div class="page-header">
+        <h1>Purchases & Billing</h1>
+        <p>Manage subscriptions and review in-app purchase history.</p>
+      </div>
+      <div class="pricing-grid" style="margin-bottom:28px" id="pricingCards"></div>
+      <div class="card purchase-history">
+        <h3>Transaction History</h3>
+        <div class="table-wrap" style="margin-top:16px">
+          <table>
+            <thead>
+              <tr><th>Transaction</th><th>User</th><th>Plan</th><th>Amount</th><th>Platform</th><th>Status</th><th>Date</th></tr>
+            </thead>
+            <tbody id="purchaseTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="page" id="page-analytics">
+      <div class="page-header">
+        <h1>Analytics</h1>
+        <p>Track platform performance and user engagement metrics.</p>
+      </div>
+      <div class="stats-grid" style="margin-bottom:28px">
+        <div class="stat-card"><div class="stat-label">Page Views</div><div class="stat-value">48.2k</div><div class="stat-change stat-up">▲ 15.3%</div></div>
+        <div class="stat-card"><div class="stat-label">API Calls</div><div class="stat-value">1.2M</div><div class="stat-change stat-up">▲ 4.7%</div></div>
+        <div class="stat-card"><div class="stat-label">Avg. Latency</div><div class="stat-value">84ms</div><div class="stat-change stat-up">▼ 12ms</div></div>
+        <div class="stat-card"><div class="stat-label">Error Rate</div><div class="stat-value">0.12%</div><div class="stat-change stat-down">▲ 0.02%</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card">
+          <div class="section-title">Traffic by Route</div>
+          <div id="routeChart" style="display:flex;flex-direction:column;gap:10px;margin-top:4px"></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Revenue by Plan</div>
+          <div id="revenueChart" style="display:flex;flex-direction:column;gap:10px;margin-top:4px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API EXPLORER -->
+    <div class="page" id="page-api">
+      <div class="page-header">
+        <h1>API Explorer</h1>
+        <p>Browse and test your REST API endpoints interactively.</p>
+      </div>
+      <div class="api-layout">
+        <div class="api-nav" id="apiNav"></div>
+        <div class="api-content" id="apiContent">
+          <div style="color:var(--text2);text-align:center;padding:40px 20px">
+            <div style="font-size:36px;margin-bottom:12px">🔌</div>
+            <div>Select an endpoint to view details</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <h1>Settings</h1>
+        <p>Configure your account, security, and notification preferences.</p>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-nav" id="settingsNav">
+          <button class="settings-nav-item active" onclick="switchSettings('profile',this)">👤 Profile</button>
+          <button class="settings-nav-item" onclick="switchSettings('security',this)">🔒 Security</button>
+          <button class="settings-nav-item" onclick="switchSettings('notifications-set',this)">🔔 Notifications</button>
+          <button class="settings-nav-item" onclick="switchSettings('billing',this)">💳 Billing</button>
+          <button class="settings-nav-item" onclick="switchSettings('api-keys',this)">🔑 API Keys</button>
+        </div>
+        <div>
+          <!-- Profile -->
+          <div class="settings-section active" id="ss-profile">
+            <h2>Profile Information</h2>
+            <p class="sub">Update your personal details and public profile.</p>
+            <div class="settings-field">
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+                <div class="user-avatar" id="profileAvatar" style="width:64px;height:64px;border-radius:16px;font-size:24px">A</div>
+                <div>
+                  <button class="btn btn-ghost btn-sm">Upload photo</button>
+                  <div style="font-size:12px;color:var(--text3);margin-top:4px">JPG, PNG or GIF. Max 5 MB.</div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div class="input-wrap"><label>Full name</label><input type="text" id="profileName" value="Admin User"/></div>
+                <div class="input-wrap"><label>Email</label><input type="email" id="profileEmail" value="admin@stackapp.io"/></div>
+                <div class="input-wrap"><label>Role</label><input type="text" value="Administrator" disabled style="opacity:.5;cursor:not-allowed"/></div>
+                <div class="input-wrap"><label>Timezone</label>
+                  <select style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;color:var(--text);font-size:14px;outline:none">
+                    <option>UTC+0</option><option selected>UTC+5:30 (IST)</option><option>UTC-5 (EST)</option><option>UTC-8 (PST)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveProfile()">Save changes</button>
+          </div>
+
+          <!-- Security -->
+          <div class="settings-section" id="ss-security">
+            <h2>Security</h2>
+            <p class="sub">Manage your password, 2FA, and active sessions.</p>
+            <div class="settings-field">
+              <div class="settings-field-header"><h4>Two-Factor Authentication</h4><div class="toggle" id="tfaToggle" onclick="toggleSetting(this)"></div></div>
+              <p style="font-size:13px;color:var(--text2)">Add an extra layer of security using an authenticator app.</p>
+            </div>
+            <div class="settings-field">
+              <div class="settings-field-header"><h4>Login Alerts</h4><div class="toggle on" id="loginAlertToggle" onclick="toggleSetting(this)"></div></div>
+              <p style="font-size:13px;color:var(--text2)">Get notified of new sign-ins from unrecognised devices.</p>
+            </div>
+            <div class="settings-field">
+              <h4 style="margin-bottom:16px">Change Password</h4>
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div class="input-wrap"><label>Current password</label><input type="password" placeholder="••••••••"/></div>
+                <div class="input-wrap"><label>New password</label><input type="password" placeholder="Min. 8 characters"/></div>
+                <div class="input-wrap"><label>Confirm new password</label><input type="password" placeholder="••••••••"/></div>
+                <button class="btn btn-primary" style="width:fit-content" onclick="showToast('Password updated successfully','success')">Update password</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications settings -->
+          <div class="settings-section" id="ss-notifications-set">
+            <h2>Notification Preferences</h2>
+            <p class="sub">Choose what notifications you receive and how.</p>
+            <div class="settings-field">
+              <div class="settings-field-header"><h4>Push notifications</h4><div class="toggle on" onclick="toggleSetting(this)"></div></div>
+              <p style="font-size:13px;color:var(--text2)">Receive push notifications in-browser and on mobile devices.</p>
+            </div>
+            <div class="settings-field">
+              <div class="settings-field-header"><h4>Email digest</h4><div class="toggle on" onclick="toggleSetting(this)"></div></div>
+              <p style="font-size:13px;color:var(--text2)">Get a weekly summary of activity delivered to your inbox.</p>
+            </div>
+            <div class="settings-field">
+              <div class="settings-field-header"><h4>Purchase receipts</h4><div class="toggle on" onclick="toggleSetting(this)"></div></div>
+              <p style="font-size:13px;color:var(--text2)">Automatic email receipts for every transaction.</p>
+            </div>
+            <div class="settings-field">
+              <div class="settings-field-header"><h4>Security alerts</h4><div class="toggle on" onclick="toggleSetting(this)"></div></div>
+              <p style="font-size:13px;color:var(--text2)">Critical alerts for suspicious activity — cannot be disabled.</p>
+            </div>
+          </div>
+
+          <!-- Billing -->
+          <div class="settings-section" id="ss-billing">
+            <h2>Billing & Plan</h2>
+            <p class="sub">Manage your subscription and payment methods.</p>
+            <div class="settings-field">
+              <div class="settings-field-header"><h4>Current Plan</h4><span class="badge badge-accent">Pro</span></div>
+              <p style="font-size:13px;color:var(--text2);margin-bottom:14px">$29/month · renews Jun 15, 2025</p>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-ghost btn-sm" onclick="navigate('purchases',null)">Change plan</button>
+                <button class="btn btn-danger btn-sm" onclick="showToast('Cancellation request sent','warning')">Cancel subscription</button>
+              </div>
+            </div>
+            <div class="settings-field">
+              <div class="settings-field-header"><h4>Payment method</h4></div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+                <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:20px">💳</div>
+                <div><div style="font-size:13px;font-weight:600">Visa ending in 4242</div><div style="font-size:12px;color:var(--text2)">Expires 12/26</div></div>
+              </div>
+              <button class="btn btn-ghost btn-sm">Update card</button>
+            </div>
+          </div>
+
+          <!-- API Keys -->
+          <div class="settings-section" id="ss-api-keys">
+            <h2>API Keys</h2>
+            <p class="sub">Manage keys for programmatic access to the API.</p>
+            <div class="settings-field">
+              <div class="settings-field-header"><h4>Production key</h4><span class="badge badge-success">Active</span></div>
+              <div style="display:flex;gap:8px;margin:10px 0">
+                <input type="password" id="apiKeyField" value="sk_prod_xK9mLpQ7rF2nVjT8wYsZ3dHc" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;font-family:'Courier New',monospace;outline:none"/>
+                <button class="btn btn-ghost btn-sm" onclick="toggleApiKey()">👁 Reveal</button>
+                <button class="btn btn-ghost btn-sm" onclick="copyApiKey()">📋 Copy</button>
+              </div>
+              <p style="font-size:12px;color:var(--text3)">Created Jan 12, 2025 · Last used 2 hours ago</p>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary btn-sm" onclick="showToast('New API key generated','success')">+ Generate new key</button>
+              <button class="btn btn-danger btn-sm" onclick="showToast('Key revoked','warning')">Revoke all keys</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     APPLICATION LOGIC
+════════════════════════════════════════════════════ -->
+<script>
+/* ─── STATE ──────────────────────────────────────────────────────── */
+let state = {
+  user: null,
+  users: [],
+  notifications: [],
+  purchases: [],
+};
+
+/* ─── MOCK DATA ──────────────────────────────────────────────────── */
+const COLORS = ['#7c6af7','#f7716a','#4fd1c5','#f7c96a','#a78bfa','#34d399'];
+const ROLES_DATA = [
+  {id:'user1',name:'Alice Johnson',email:'alice@company.io',role:'admin',plan:'enterprise',joined:'Jan 12, 2025',active:true},
+  {id:'user2',name:'Bob Smith',email:'bob@startup.co',role:'moderator',plan:'pro',joined:'Feb 3, 2025',active:true},
+  {id:'user3',name:'Carol Williams',email:'carol@agency.com',role:'user',plan:'free',joined:'Mar 7, 2025',active:true},
+  {id:'user4',name:'David Kim',email:'dkim@techcorp.io',role:'user',plan:'pro',joined:'Mar 15, 2025',active:false},
+  {id:'user5',name:'Eva Martinez',email:'eva@design.studio',role:'user',plan:'free',joined:'Apr 1, 2025',active:true},
+  {id:'user6',name:'Frank Chen',email:'fchen@builder.dev',role:'moderator',plan:'pro',joined:'Apr 18, 2025',active:true},
+  {id:'user7',name:'Grace Lee',email:'grace@data.ai',role:'user',plan:'enterprise',joined:'May 2, 2025',active:true},
+  {id:'user8',name:'Hiro Tanaka',email:'hiro@mobile.jp',role:'user',plan:'free',joined:'May 9, 2025',active:true},
+];
+
+const NOTIF_MOCK = [
+  {id:'n1',title:'New user registered',body:'Alice Johnson just created an account.',type:'info',read:false,time:'2 min ago'},
+  {id:'n2',title:'Purchase verified',body:'Pro subscription activated for Bob Smith.',type:'purchase',read:false,time:'18 min ago'},
+  {id:'n3',title:'Security alert',body:'New login from unrecognized device in Mumbai.',type:'warning',read:false,time:'1 hr ago'},
+  {id:'n4',title:'Weekly digest',body:'Your platform handled 48k requests this week.',type:'success',read:true,time:'Yesterday'},
+  {id:'n5',title:'API rate limit warning',body:'You are approaching 80% of your monthly quota.',type:'warning',read:true,time:'2 days ago'},
+];
+
+const PURCHASES_MOCK = [
+  {id:'txn001',user:'Alice Johnson',plan:'Enterprise',amount:'$99',platform:'web',status:'verified',date:'May 15, 2025'},
+  {id:'txn002',user:'Bob Smith',plan:'Pro',amount:'$29',platform:'ios',status:'verified',date:'May 14, 2025'},
+  {id:'txn003',user:'Grace Lee',plan:'Enterprise',amount:'$99',platform:'android',status:'verified',date:'May 12, 2025'},
+  {id:'txn004',user:'David Kim',plan:'Pro',amount:'$29',platform:'ios',status:'refunded',date:'May 10, 2025'},
+  {id:'txn005',user:'Frank Chen',plan:'Pro',amount:'$29',platform:'web',status:'pending',date:'May 9, 2025'},
+];
+
+const API_ENDPOINTS = [
+  {group:'Auth', endpoints:[
+    {method:'POST',path:'/api/auth/register',desc:'Create new user account',body:{name:'string',email:'string',password:'string'},response:{user:{id:'...',name:'...',role:'user'},accessToken:'...',refreshToken:'...'}},
+    {method:'POST',path:'/api/auth/login',desc:'Authenticate and get tokens',body:{email:'string',password:'string'},response:{user:{id:'...',role:'user'},accessToken:'...',refreshToken:'...'}},
+    {method:'POST',path:'/api/auth/refresh',desc:'Refresh expired access token',body:{refreshToken:'string'},response:{accessToken:'...',refreshToken:'...'}},
+    {method:'GET', path:'/api/auth/me',   desc:'Get current user profile',auth:true,response:{id:'...',name:'...',email:'...',role:'user'}},
+  ]},
+  {group:'Users', endpoints:[
+    {method:'GET',   path:'/api/users',    desc:'List all users (admin only)',auth:true},
+    {method:'GET',   path:'/api/users/:id',desc:'Get single user by ID',auth:true},
+    {method:'PATCH', path:'/api/users/:id',desc:'Update user profile or role',auth:true},
+    {method:'DELETE',path:'/api/users/:id',desc:'Delete user account',auth:true},
+  ]},
+  {group:'Notifications', endpoints:[
+    {method:'GET',  path:'/api/notifications',      desc:'Get notification inbox (paginated)',auth:true},
+    {method:'PATCH',path:'/api/notifications/:id/read',desc:'Mark notification as read',auth:true},
+  ]},
+  {group:'Purchases', endpoints:[
+    {method:'POST',path:'/api/purchases/verify',desc:'Verify IAP receipt server-side',auth:true,body:{platform:'ios|android',productId:'string',receiptData:'string',transactionId:'string'}},
+    {method:'GET', path:'/api/purchases',       desc:'List user purchase history',auth:true},
+  ]},
+];
+
+const ACTIVITIES = [
+  {icon:'👤',color:'#7c6af7',bg:'rgba(124,106,247,.12)',text:'<strong>Alice Johnson</strong> created an account',time:'2 min ago'},
+  {icon:'💳',color:'#4fd1c5',bg:'rgba(79,209,197,.12)',text:'<strong>Bob Smith</strong> upgraded to Pro',time:'18 min ago'},
+  {icon:'🔐',color:'#f7c96a',bg:'rgba(247,201,106,.12)',text:'<strong>Security</strong> new login detected',time:'1 hr ago'},
+  {icon:'📊',color:'#4fd1a0',bg:'rgba(79,209,160,.12)',text:'<strong>Analytics</strong> weekly report ready',time:'3 hr ago'},
+];
+
+/* ─── AUTH ───────────────────────────────────────────────────────── */
+function showAuth(mode){
+  document.getElementById('authModal').classList.add('active');
+  switchAuth(mode);
+}
+function closeAuth(){document.getElementById('authModal').classList.remove('active')}
+function switchAuth(mode){
+  document.getElementById('loginModal').style.display=mode==='login'?'block':'none';
+  document.getElementById('registerModal').style.display=mode==='register'?'block':'none';
+}
+function doLogin(){
+  const email=document.getElementById('loginEmail').value;
+  if(!email){showToast('Please enter your email','error');return}
+  loginAs({name:'Admin User',email,role:'admin',plan:'pro'});
+}
+function demoLogin(role){
+  const users={admin:{name:'Admin User',email:'admin@stackapp.io',role:'admin',plan:'enterprise'},
+               user:{name:'Demo User',email:'user@stackapp.io',role:'user',plan:'free'}};
+  loginAs(users[role]);
+}
+function doRegister(){
+  const name=document.getElementById('regName').value;
+  const email=document.getElementById('regEmail').value;
+  if(!name||!email){showToast('Please fill all fields','error');return}
+  loginAs({name,email,role:'user',plan:'free'});
+}
+function loginAs(user){
+  state.user=user;
+  closeAuth();
+  document.getElementById('landing').style.display='none';
+  document.getElementById('app').classList.add('visible');
+  initApp();
+  showToast(`Welcome back, ${user.name.split(' ')[0]}!`,'success');
+  // auto-notification after 3s
+  setTimeout(()=>addNotification('Welcome to StackApp','Your account is all set up and ready to use.','success'),3000);
+}
+function logout(){
+  state.user=null;
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('landing').style.display='flex';
+  document.getElementById('landing').style.flexDirection='column';
+  showToast('You have been signed out','info');
+}
+
+/* ─── INIT ───────────────────────────────────────────────────────── */
+function initApp(){
+  const u=state.user;
+  const color=COLORS[0];
+  const initials=u.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+
+  // Update UI with user info
+  ['sidebarAvatar','topbarAvatar','profileAvatar'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.textContent=initials;el.style.background=color;el.style.color='#fff'}
+  });
+  document.getElementById('sidebarName').textContent=u.name;
+  document.getElementById('sidebarRole').textContent=u.role==='admin'?'Administrator':u.role==='moderator'?'Moderator':'Member';
+  document.getElementById('sidebarRoleBadge').textContent=`${u.plan} plan`;
+  document.getElementById('greetName').textContent=u.name.split(' ')[0];
+  document.getElementById('profileName').value=u.name;
+  document.getElementById('profileEmail').value=u.email;
+
+  // Admin-only items
+  document.querySelectorAll('.admin-only').forEach(el=>{el.style.display=u.role==='admin'?'':'none'});
+
+  state.users=[...ROLES_DATA];
+  state.notifications=[...NOTIF_MOCK];
+  state.purchases=[...PURCHASES_MOCK];
+
+  renderAll();
+}
+function renderAll(){
+  renderBars();
+  renderActivity();
+  renderDashUsers();
+  renderUsersTable(state.users);
+  renderNotifPanel();
+  renderNotifPage();
+  renderPurchases();
+  renderAnalytics();
+  renderApiNav();
+  updateNotifBadge();
+}
+
+/* ─── NAVIGATION ─────────────────────────────────────────────────── */
+function navigate(page,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  const pageEl=document.getElementById(`page-${page}`);
+  if(pageEl) pageEl.classList.add('active');
+  if(btn) btn.classList.add('active');
+  const titles={dashboard:'Dashboard',users:'User Management','notifications-page':'Notification Center',
+    purchases:'Purchases & Billing',analytics:'Analytics',api:'API Explorer',settings:'Settings'};
+  document.getElementById('topbarTitle').textContent=titles[page]||page;
+  closeSidebar();
+}
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+/* ─── CHART ──────────────────────────────────────────────────────── */
+function renderBars(){
+  const heights=[35,55,42,70,60,85,92,68,78,90,65,80,95];
+  const area=document.getElementById('chartArea');
+  area.innerHTML=heights.map((h,i)=>{
+    const days=['M','T','W','T','F','S','S','M','T','W','T','F','S'];
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div class="bar" style="height:${h}%;width:100%" title="${h}% of target"></div>
+      <span style="font-size:10px;color:var(--text3);padding-bottom:6px">${days[i]}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ─── ACTIVITY ───────────────────────────────────────────────────── */
+function renderActivity(){
+  document.getElementById('activityList').innerHTML=ACTIVITIES.map(a=>`
+    <div class="activity-item">
+      <div class="activity-icon" style="background:${a.bg};color:${a.color}">${a.icon}</div>
+      <div class="activity-info"><strong>${a.text.replace('<strong>','').replace('</strong>','').split(' ').slice(0,2).join(' ')}</strong><span>${a.text.replace(/<[^>]+>/g,'')}</span></div>
+      <div class="activity-time">${a.time}</div>
+    </div>`).join('');
+}
+
+/* ─── DASHBOARD USERS ─────────────────────────────────────────────── */
+function renderDashUsers(){
+  const html=`<table style="width:100%;border-collapse:collapse">
+    <thead><tr>${['User','Role','Plan','Status'].map(h=>`<th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border)">${h}</th>`).join('')}</tr></thead>
+    <tbody>${state.users.slice(0,5).map(u=>`
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:12px">${userCell(u)}</td>
+        <td style="padding:12px">${roleBadge(u.role)}</td>
+        <td style="padding:12px"><span class="tag">${u.plan}</span></td>
+        <td style="padding:12px"><span class="badge ${u.active?'badge-success':'badge-danger'}">${u.active?'Active':'Inactive'}</span></td>
+      </tr>`).join('')}</tbody>
+  </table>`;
+  document.getElementById('dashUserList').innerHTML=html;
+}
+
+/* ─── USERS TABLE ─────────────────────────────────────────────────── */
+function renderUsersTable(users){
+  document.getElementById('usersTableBody').innerHTML=users.map(u=>`
+    <tr>
+      <td>${userCell(u)}</td>
+      <td>${roleBadge(u.role)}</td>
+      <td><span class="tag">${u.plan}</span></td>
+      <td style="color:var(--text2);font-size:12px">${u.joined}</td>
+      <td><span class="badge ${u.active?'badge-success':'badge-danger'}">${u.active?'Active':'Inactive'}</span></td>
+      <td>
+        <div class="action-btns">
+          <button class="btn btn-ghost btn-sm" onclick="showToast('Edit user: ${u.name}','info')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('');
+  document.getElementById('usersBadge').textContent=users.length;
+}
+function userCell(u){
+  const c=COLORS[u.id.charCodeAt(u.id.length-1)%COLORS.length];
+  const i=u.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  return `<div class="user-cell">
+    <div class="user-cell-avatar" style="background:${c};color:#fff">${i}</div>
+    <div class="user-cell-info"><strong>${u.name}</strong><span>${u.email}</span></div>
+  </div>`;
+}
+function roleBadge(role){
+  const map={admin:'badge-danger',moderator:'badge-warning',user:'badge-accent'};
+  return `<span class="badge ${map[role]||'badge-accent'}">${role}</span>`;
+}
+function filterUsers(v){
+  const q=(v||document.getElementById('userSearch').value||'').toLowerCase();
+  const r=document.getElementById('roleFilter').value;
+  renderUsersTable(state.users.filter(u=>
+    (!q||u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q))&&
+    (!r||u.role===r)
+  ));
+}
+function deleteUser(id){
+  state.users=state.users.filter(u=>u.id!==id);
+  filterUsers();
+  showToast('User removed from platform','warning');
+}
+function openAddUser(){
+  showToast('Add user form coming soon — use the API for now','info');
+}
+
+/* ─── NOTIFICATIONS ──────────────────────────────────────────────── */
+function renderNotifPanel(){
+  const list=document.getElementById('notifList');
+  if(!state.notifications.length){
+    list.innerHTML=`<div class="notif-empty"><div class="icon">🔔</div><div>No notifications yet</div></div>`;return;
+  }
+  const icons={info:'ℹ️',warning:'⚠️',success:'✅',purchase:'💳'};
+  list.innerHTML=state.notifications.map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}" onclick="readNotif('${n.id}')">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span>${icons[n.type]||'🔔'}</span>
+        <div class="notif-item-title">${n.title}</div>
+      </div>
+      <div class="notif-item-body">${n.body}</div>
+      <div class="notif-item-time">${n.time}</div>
+    </div>`).join('');
+}
+function renderNotifPage(){
+  const log=document.getElementById('notifLog');
+  const preview=document.getElementById('notifPreviewList');
+  const icons={info:'ℹ️',warning:'⚠️',success:'✅',purchase:'💳'};
+  const items=state.notifications.map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span>${icons[n.type]||'🔔'}</span>
+        <div class="notif-item-title">${n.title}</div>
+        ${!n.read?'<span class="badge badge-accent" style="margin-left:auto">New</span>':''}
+      </div>
+      <div class="notif-item-body">${n.body}</div>
+      <div class="notif-item-time">${n.time}</div>
+    </div>`).join('');
+  if(log)  log.innerHTML=items;
+  if(preview) preview.innerHTML=items.slice(0,3*150).split('</div>').slice(0,6).join('</div>');
+}
+function addNotification(title,body,type='info'){
+  const n={id:'n'+Date.now(),title,body,type,read:false,time:'Just now'};
+  state.notifications.unshift(n);
+  renderNotifPanel();
+  renderNotifPage();
+  updateNotifBadge();
+  // Show toast too
+  showToast(title,type,body);
+}
+function updateNotifBadge(){
+  const count=state.notifications.filter(n=>!n.read).length;
+  document.getElementById('notifBadge').textContent=count;
+  document.getElementById('notifDot').style.display=count?'block':'none';
+}
+function readNotif(id){
+  const n=state.notifications.find(n=>n.id===id);
+  if(n) n.read=true;
+  renderNotifPanel();
+  renderNotifPage();
+  updateNotifBadge();
+}
+function markAllRead(){
+  state.notifications.forEach(n=>n.read=true);
+  renderNotifPanel();
+  renderNotifPage();
+  updateNotifBadge();
+  showToast('All notifications marked as read','success');
+}
+function toggleNotifPanel(){
+  document.getElementById('notifPanel').classList.toggle('open');
+}
+function sendTestNotification(){
+  const msgs=[
+    {title:'System health check',body:'All services operational. Response time: 82ms.',type:'success'},
+    {title:'New API request spike',body:'Traffic increased 40% in the last 5 minutes.',type:'warning'},
+    {title:'User milestone',body:'You just reached 3,000 registered users!',type:'info'},
+    {title:'Payment received',body:'$29 Pro subscription from a new user.',type:'purchase'},
+  ];
+  const m=msgs[Math.floor(Math.random()*msgs.length)];
+  addNotification(m.title,m.body,m.type);
+}
+function broadcastNotification(){
+  const title=document.getElementById('notifTitle').value;
+  const body=document.getElementById('notifBody').value;
+  if(!title||!body){showToast('Fill in title and message','error');return}
+  addNotification(title,body,'info');
+  showToast('Notification sent to all users','success');
+}
+
+/* ─── PURCHASES ──────────────────────────────────────────────────── */
+function renderPurchases(){
+  // Pricing cards
+  const plans=[
+    {name:'Starter',price:'$0',period:'month',desc:'For individuals.',badge:'badge-success',badgeText:'Free',features:['3 projects','5 members','Basic notifs'],btn:'Get started',featured:false},
+    {name:'Pro',price:'$29',period:'month',desc:'For growing teams.',badge:'badge-accent',badgeText:'⭐ Popular',features:['Unlimited projects','Unlimited members','Real-time notifs','IAP support','Priority support'],btn:'Upgrade to Pro',featured:true},
+    {name:'Enterprise',price:'Custom',period:'',desc:'Dedicated infra & SLA.',badge:'badge-warning',badgeText:'Enterprise',features:['Everything in Pro','Dedicated servers','Custom integrations','99.99% SLA','24/7 support'],btn:'Contact sales',featured:false},
+  ];
+  document.getElementById('pricingCards').innerHTML=plans.map(p=>`
+    <div class="pricing-card ${p.featured?'featured':''}">
+      <span class="badge ${p.badge}" style="width:fit-content;margin-bottom:10px">${p.badgeText}</span>
+      <div class="pricing-name">${p.name}</div>
+      <div class="pricing-price"><span class="currency">${p.price==='Custom'?'':'$'}</span>${p.price.replace('$','')}<span class="period">${p.period?'/'+p.period:''}</span></div>
+      <div class="pricing-desc">${p.desc}</div>
+      <div class="pricing-features">${p.features.map(f=>`<div class="pricing-feature"><span class="check">✓</span>${f}</div>`).join('')}</div>
+      <button class="btn ${p.featured?'btn-primary':'btn-ghost'}" style="width:100%" onclick="purchasePlan('${p.name}')">${p.btn}</button>
+    </div>`).join('');
+
+  // Table
+  document.getElementById('purchaseTable').innerHTML=state.purchases.map(p=>`
+    <tr>
+      <td style="font-family:'Courier New',monospace;font-size:12px;color:var(--text2)">${p.id}</td>
+      <td>${p.user}</td>
+      <td><span class="tag">${p.plan}</span></td>
+      <td style="font-weight:600">${p.amount}</td>
+      <td><span class="tag">${p.platform}</span></td>
+      <td><span class="badge ${p.status==='verified'?'badge-success':p.status==='pending'?'badge-warning':'badge-danger'}">${p.status}</span></td>
+      <td style="color:var(--text2);font-size:12px">${p.date}</td>
+    </tr>`).join('');
+}
+function purchasePlan(plan){
+  if(plan==='Starter'){showToast('You are already on the free plan','info');return}
+  showToast(`Processing ${plan} subscription…`,'info');
+  setTimeout(()=>{
+    addNotification(`${plan} plan activated!`,`Your ${plan} subscription is now live.`,'purchase');
+    showToast(`${plan} plan activated 🎉`,'success');
+  },1500);
+}
+
+/* ─── ANALYTICS ──────────────────────────────────────────────────── */
+function renderAnalytics(){
+  const routes=[
+    {path:'/api/auth',pct:35},
+    {path:'/api/users',pct:28},
+    {path:'/api/notifications',pct:20},
+    {path:'/api/purchases',pct:12},
+    {path:'/api/health',pct:5},
+  ];
+  document.getElementById('routeChart').innerHTML=routes.map(r=>`
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span style="font-family:'Courier New',monospace;color:var(--text2)">${r.path}</span>
+        <span style="font-weight:600">${r.pct}%</span>
+      </div>
+      <div style="height:6px;background:var(--bg3);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${r.pct}%;background:linear-gradient(90deg,var(--accent),var(--accent3));border-radius:3px"></div>
+      </div>
+    </div>`).join('');
+
+  const rev=[
+    {plan:'Enterprise',pct:58,color:'#f7c96a'},
+    {plan:'Pro',pct:35,color:'#7c6af7'},
+    {plan:'Free',pct:7,color:'#4fd1c5'},
+  ];
+  document.getElementById('revenueChart').innerHTML=rev.map(r=>`
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span>${r.plan}</span><span style="font-weight:600">${r.pct}%</span>
+      </div>
+      <div style="height:6px;background:var(--bg3);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${r.pct}%;background:${r.color};border-radius:3px;opacity:.85"></div>
+      </div>
+    </div>`).join('');
+}
+
+/* ─── API EXPLORER ───────────────────────────────────────────────── */
+function renderApiNav(){
+  document.getElementById('apiNav').innerHTML=API_ENDPOINTS.map(g=>`
+    <div class="api-section">
+      <div class="api-section-title">${g.group}</div>
+      ${g.endpoints.map((e,i)=>`
+        <button class="api-endpoint" onclick='showEndpoint(${JSON.stringify(e).replace(/'/g,"&#39;")})'>
+          <span class="method-badge ${e.method}">${e.method}</span>
+          <span style="font-family:'Courier New',monospace;font-size:12px">${e.path.replace('/api','')}</span>
+        </button>`).join('')}
+    </div>`).join('');
+}
+function showEndpoint(ep){
+  const fmtJSON=obj=>{
+    if(!obj)return'';
+    return JSON.stringify(obj,null,2)
+      .replace(/"([^"]+)":/g,'<span class="key">"$1":</span>')
+      .replace(/: "([^"]*)"/g,': <span class="str">"$1"</span>')
+      .replace(/: (\d+\.?\d*)/g,': <span class="num">$1</span>')
+      .replace(/: (true|false)/g,': <span class="bool">$1</span>');
+  };
+  document.getElementById('apiContent').innerHTML=`
+    <div class="endpoint-header">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span class="method-badge ${ep.method}" style="font-size:12px;padding:4px 10px">${ep.method}</span>
+        <h2 style="font-family:var(--font-head);font-size:18px;font-weight:700">${ep.path}</h2>
+        ${ep.auth?'<span class="badge badge-warning">🔒 Auth required</span>':''}
+      </div>
+      <p style="color:var(--text2);font-size:14px">${ep.desc}</p>
+    </div>
+    <div class="divider"></div>
+    ${ep.body?`
+      <h4 style="font-size:14px;font-weight:600;margin-bottom:8px;color:var(--text2)">Request Body</h4>
+      <div class="code-block"><pre>${fmtJSON(ep.body)}</pre></div>`:''}
+    ${ep.response?`
+      <h4 style="font-size:14px;font-weight:600;margin:16px 0 8px;color:var(--text2)">Response 200</h4>
+      <div class="code-block"><pre>${fmtJSON(ep.response)}</pre></div>`:''}
+    <div style="margin-top:20px">
+      <button class="btn btn-primary btn-sm" onclick="showToast('Request sent → 200 OK (demo)','success')">▶ Try it out</button>
+      <button class="btn btn-ghost btn-sm" style="margin-left:8px" onclick="copyEndpoint('${ep.method} ${ep.path}')">📋 Copy cURL</button>
+    </div>`;
+}
+function copyEndpoint(ep){
+  navigator.clipboard?.writeText(`curl -X ${ep.split(' ')[0]} https://api.stackapp.io${ep.split(' ')[1]} -H "Authorization: Bearer <token>"`);
+  showToast('cURL command copied','success');
+}
+
+/* ─── SETTINGS ───────────────────────────────────────────────────── */
+function switchSettings(section,btn){
+  document.querySelectorAll('.settings-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.settings-nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`ss-${section}`)?.classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+function toggleSetting(el){el.classList.toggle('on');showToast('Setting updated','success')}
+function saveProfile(){
+  const name=document.getElementById('profileName').value;
+  if(state.user){state.user.name=name;document.getElementById('sidebarName').textContent=name}
+  showToast('Profile saved successfully','success');
+}
+function toggleApiKey(){
+  const f=document.getElementById('apiKeyField');
+  f.type=f.type==='password'?'text':'password';
+}
+function copyApiKey(){
+  const v=document.getElementById('apiKeyField').value;
+  navigator.clipboard?.writeText(v);
+  showToast('API key copied to clipboard','success');
+}
+
+/* ─── SEARCH ─────────────────────────────────────────────────────── */
+function handleSearch(v){
+  if(!v) return;
+  const q=v.toLowerCase();
+  const matches=state.users.filter(u=>u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
+  if(matches.length){
+    navigate('users',null);
+    document.getElementById('userSearch').value=v;
+    renderUsersTable(matches);
+  }
+}
+
+/* ─── TOASTS ─────────────────────────────────────────────────────── */
+function showToast(title,type='info',body=''){
+  const icons={success:'✅',error:'❌',warning:'⚠️',info:'ℹ️',purchase:'💳'};
+  const toast=document.createElement('div');
+  toast.className=`toast ${type}`;
+  toast.innerHTML=`
+    <div class="toast-icon">${icons[type]||'ℹ️'}</div>
+    <div class="toast-content">
+      <strong>${title}</strong>
+      ${body?`<span>${body}</span>`:''}
+    </div>
+    <button class="toast-close" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('toastContainer').appendChild(toast);
+  setTimeout(()=>{toast.classList.add('hiding');setTimeout(()=>toast.remove(),300)},3500);
+}
+
+/* ─── KEYBOARD SHORTCUT ──────────────────────────────────────────── */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    closeAuth();
+    document.getElementById('notifPanel').classList.remove('open');
+    closeSidebar();
+  }
+});
+
+/* ─── CLOSE NOTIF PANEL ON OUTSIDE CLICK ────────────────────────── */
+document.addEventListener('click',e=>{
+  const panel=document.getElementById('notifPanel');
+  const btn=e.target.closest('.icon-btn');
+  if(panel.classList.contains('open')&&!panel.contains(e.target)&&!btn) {
+    panel.classList.remove('open');
+  }
+});
+</script>
+</body>
+</html>
